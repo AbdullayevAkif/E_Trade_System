@@ -1,0 +1,8 @@
+package com.example.e_trade_system.exception;
+
+
+public class UserAlreadyExistsException extends RuntimeException {
+    public UserAlreadyExistsException(String message) {
+        super(message);
+    }
+}
