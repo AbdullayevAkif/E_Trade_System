@@ -16,56 +16,52 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-
 @Component
-class JwtAuthenticationFilter extends OncePerRequestFilter {
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    @Autowired
-    private JwtUtil jwtUtil;
+    private final JwtUtil jwtUtil;
+    private final UserDetailsService userDetailsService;
 
-    @Autowired
-    private UserDetailsService userDetailsService;
+    public JwtAuthenticationFilter(JwtUtil jwtUtil, UserDetailsService userDetailsService) {
+        this.jwtUtil = jwtUtil;
+        this.userDetailsService = userDetailsService;
+    }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest sorğu,
-                                    HttpServletResponse cavab,
-                                    FilterChain filterZənciri) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain) throws ServletException, IOException {
 
         try {
-            String jwt = sorğudanJwtAl(sorğu);
+            String jwt = getJwtFromRequest(request);
 
             if (StringUtils.hasText(jwt) && jwtUtil.validateToken(jwt) &&
                     SecurityContextHolder.getContext().getAuthentication() == null) {
 
-                String istifadəçiAdı = jwtUtil.getUsernameFromToken(jwt);
-
-                UserDetails istifadəçiDetalları = userDetailsService.loadUserByUsername(istifadəçiAdı);
+                String username = jwtUtil.getUsernameFromToken(jwt);
+                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
-                                istifadəçiDetalları,
+                                userDetails,
                                 null,
-                                istifadəçiDetalları.getAuthorities()
+                                userDetails.getAuthorities()
                         );
-
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(sorğu));
-
+                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         } catch (Exception ex) {
-            logger.error("İstifadəçinin autentifikasiyası qurula bilmədi", ex);
+            logger.error("Kullanıcı authentication kurulamadı", ex);
         }
 
-        filterZənciri.doFilter(sorğu, cavab);
+        filterChain.doFilter(request, response);
     }
 
-    private String sorğudanJwtAl(HttpServletRequest sorğu) {
-        String bearerToken = sorğu.getHeader("Authorization");
-
+    private String getJwtFromRequest(HttpServletRequest request) {
+        String bearerToken = request.getHeader("Authorization");
         if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
             return bearerToken.substring(7);
         }
-
         return null;
     }
 }

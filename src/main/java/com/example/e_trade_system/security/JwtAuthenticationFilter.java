@@ -21,9 +21,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Autowired
     private JwtUtil jwtUtil;
-
-    // ===== DAİRESEL BAĞIMLILIK ÇÖZÜMÜ =====
-    // UserService yerine UserDetailsService interface'ini kullan
     @Autowired
     private UserDetailsService userDetailsService;
 

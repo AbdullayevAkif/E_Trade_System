@@ -8,18 +8,17 @@ import lombok.experimental.FieldDefaults;
 @Data
 public class UserResponseDto {
  Long id;
-   private String username;
-    String password;
-    String email;
-    String role;
-    String phone;
-    String lastName;
-    String firstName;
-    boolean isActive;
+ private String username;
+ String email;
+ String role;
+ String phone;
+ String lastName;
+ String firstName;
+ boolean isActive;
 
- public UserResponseDto(String username, String password, String email, String role, String phone, String lastName, String firstName, boolean isActive) {
+ public UserResponseDto(Long id, String username, String email, String role, String phone, String lastName, String firstName, boolean isActive) {
+  this.id = id;
   this.username = username;
-  this.password = password;
   this.email = email;
   this.role = role;
   this.phone = phone;
@@ -28,6 +27,6 @@ public class UserResponseDto {
   this.isActive = isActive;
  }
 
- public UserResponseDto() {}
-
+ public UserResponseDto() {
+ }
 }

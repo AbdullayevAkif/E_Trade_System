@@ -114,6 +114,11 @@ public class UserService implements UserDetailsService {
         return convertToResponseDto(updatedUser);
     }
 
+    public String deleteUser(Long id) {
+        userRepository.deleteById(id);
+        return "User deleted";
+    }
+
     public void deactivateUser(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFound("İstifadəçi tapılmadı: " + id));
